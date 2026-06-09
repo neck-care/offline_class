@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>线下康复课程流程引导</title>
+<style>
+:root {
+  --primary: #4caf50;
+  --primary-light: #66bb6a;
+  --primary-lighter: #c8e6c9;
+  --primary-bg: #e8f5e9;
+  --accent: #ff9800;
+  --accent-light: #ffe0b2;
+  --danger: #f44336;
+  --danger-light: #ffcdd2;
+  --text: #2e7d32;
+  --text-secondary: #388e3c;
+  --text-muted: #81c784;
+  --bg: #f5f5f5;
+  --card-bg: #ffffff;
+  --border: #c8e6c9;
+  --shadow: rgba(76,175,80,0.1);
+  --shadow-lg: rgba(76,175,80,0.15);
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background: var(--bg); color: #333; line-height:1.6; padding-bottom:80px;
+}
+.container { max-width:600px; margin:0 auto; padding:16px; }
+
+/* Header */
+.header {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+  color: white; padding: 20px 16px; text-align: center; position: sticky; top:0; z-index:100;
+  box-shadow: 0 2px 8px var(--shadow);
+}
+.header h1 { font-size: 20px; font-weight: 600; }
+.header .subtitle { font-size: 13px; opacity: 0.9; margin-top: 4px; }
+
+/* Progress Bar */
+.progress-bar {
+  display: flex; justify-content: space-between; padding: 12px 16px;
+  background: var(--card-bg); border-bottom: 1px solid var(--border);
+  position: sticky; top: 76px; z-index: 99;
+}
+.progress-step {
+  display: flex; flex-direction: column; align-items: center; flex: 1;
+}
+.progress-step .dot {
+  width: 28px; height: 28px; border-radius: 50%; background: #e0e0e0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 600; color: #999;
+  transition: all 0.3s ease;
+}
+.progress-step.active .dot { background: var(--primary); color: white; }
+.progress-step.completed .dot { background: var(--primary-light); color: white; }
+.progress-step .label { font-size: 11px; margin-top: 4px; color: #999; }
+.progress-step.active .label { color: var(--primary); font-weight: 600; }
+
+/* Section */
+.section { display: none; }
+.section.active { display: block; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity:0; transform: translateY(10px);} to { opacity:1; transform: translateY(0);} }
+
+/* Card */
+.card {
+  background: var(--card-bg); border-radius: 12px; padding: 16px;
+  margin-bottom: 12px; box-shadow: 0 2px 8px var(--shadow);
+  border: 1px solid var(--border);
+}
+.card-title {
+  font-size: 16px; font-weight: 600; color: var(--text);
+  display: flex; align-items: center; gap: 8px; margin-bottom: 12px;
+}
+.card-title .icon { font-size: 20px; }
+
+/* Timer */
+.timer-display {
+  text-align: center; padding: 16px; background: var(--primary-bg);
+  border-radius: 12px; margin-bottom: 12px;
+}
+.timer-display .time { font-size: 48px; font-weight: 700; color: var(--primary); font-variant-numeric: tabular-nums; }
+.timer-display .label { font-size: 14px; color: var(--text-secondary); margin-top: 4px; }
+.timer-display.alert .time { color: var(--danger); animation: blink 0.5s infinite; }
+@keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 12px 24px; border-radius: 8px; border: none; font-size: 15px;
+  font-weight: 600; cursor: pointer; transition: all 0.2s; width: 100%;
+}
+.btn-primary { background: var(--primary); color: white; }
+.btn-primary:active { background: var(--text); transform: scale(0.98); }
+.btn-secondary { background: var(--primary-bg); color: var(--text); border: 1px solid var(--border); }
+.btn-secondary:active { background: var(--primary-lighter); }
+.btn-danger { background: var(--danger-light); color: var(--danger); }
+.btn-sm { padding: 8px 16px; font-size: 13px; width: auto; }
+
+/* Form Elements */
+.form-group { margin-bottom: 12px; }
+.form-label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 6px; color: #555; }
+.form-input, .form-select, .form-textarea {
+  width: 100%; padding: 10px 12px; border: 1px solid #ddd; border-radius: 8px;
+  font-size: 15px; font-family: inherit; background: white;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-lighter);
+}
+.form-textarea { min-height: 80px; resize: vertical; }
+
+/* Radio/Checkbox Group */
+.option-group { display: flex; flex-direction: column; gap: 8px; }
+.option-item {
+  display: flex; align-items: center; padding: 10px 12px;
+  background: var(--primary-bg); border-radius: 8px; cursor: pointer;
+  border: 2px solid transparent; transition: all 0.2s;
+}
+.option-item:hover { border-color: var(--primary-lighter); }
+.option-item.selected { border-color: var(--primary); background: var(--primary-lighter); }
+.option-item input { margin-right: 10px; flex-shrink: 0; }
+
+/* Slider */
+.slider-container { padding: 8px 0; }
+.slider-labels { display: flex; justify-content: space-between; font-size: 12px; color: #999; margin-bottom: 4px; }
+input[type="range"] {
+  width: 100%; height: 6px; border-radius: 3px; background: #e0e0e0;
+  outline: none; -webkit-appearance: none;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--primary); cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+.slider-value { text-align: center; font-size: 18px; font-weight: 600; color: var(--primary); margin-top: 4px; }
+
+/* Assessment Table */
+.assess-table {
+  width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 12px;
+}
+.assess-table th {
+  background: var(--primary-bg); color: var(--text); padding: 8px 10px;
+  text-align: left; font-weight: 600; font-size: 13px;
+  border: 1px solid var(--border);
+}
+.assess-table td {
+  padding: 10px; border: 1px solid var(--border); vertical-align: middle;
+}
+.assess-table tr:nth-child(even) td { background: #fafafa; }
+.assess-table .body-part { font-weight: 600; color: var(--text); white-space: nowrap; }
+.assess-table .test-desc { color: #555; font-size: 13px; }
+
+/* Exercise Card */
+.exercise-card {
+  background: var(--card-bg); border-radius: 12px; padding: 16px;
+  margin-bottom: 12px; border: 1px solid var(--border);
+  box-shadow: 0 2px 8px var(--shadow);
+}
+.exercise-header {
+  display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;
+}
+.exercise-name { font-size: 16px; font-weight: 600; color: var(--text); }
+.exercise-tag {
+  display: inline-block; padding: 2px 8px; border-radius: 4px;
+  font-size: 11px; font-weight: 500; background: var(--primary-bg); color: var(--text);
+}
+.exercise-detail {
+  font-size: 14px; color: #555; line-height: 1.7;
+}
+.exercise-detail strong { color: var(--text); }
+.exercise-detail .highlight {
+  background: var(--primary-lighter); padding: 2px 6px; border-radius: 4px;
+  color: var(--text); font-weight: 500;
+}
+.exercise-timer { margin-top: 12px; }
+
+/* Release Technique Card */
+.technique-card {
+  background: linear-gradient(135deg, #fff8e1 0%, #fff3e0 100%);
+  border: 1px solid var(--accent-light); border-radius: 12px;
+  padding: 16px; margin-bottom: 12px;
+}
+.technique-card .technique-name {
+  font-size: 15px; font-weight: 600; color: #e65100; margin-bottom: 8px;
+  display: flex; align-items: center; gap: 6px;
+}
+.technique-card .technique-steps {
+  font-size: 14px; color: #555; line-height: 1.8;
+}
+.technique-card .technique-steps li { margin-bottom: 6px; }
+
+/* Navigation */
+.nav-bar {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: var(--card-bg); border-top: 1px solid var(--border);
+  padding: 8px 16px; display: flex; justify-content: space-between; align-items: center;
+  box-shadow: 0 -2px 8px var(--shadow); z-index: 100;
+}
+.nav-btn { padding: 10px 20px; border-radius: 8px; font-size: 14px; font-weight: 600; border: none; cursor: pointer; }
+.nav-btn-prev { background: #f5f5f5; color: #666; }
+.nav-btn-next { background: var(--primary); color: white; }
+.nav-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Summary */
+.summary-item {
+  display: flex; justify-content: space-between; padding: 10px 0;
+  border-bottom: 1px solid #eee; font-size: 14px;
+}
+.summary-item .label { color: #666; }
+.summary-item .value { font-weight: 600; color: var(--text); }
+
+/* Step Timer Bar */
+.step-timer-bar {
+  background: var(--primary-bg); border-radius: 8px; padding: 12px 16px;
+  margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between;
+}
+.step-timer-bar .step-info { font-size: 14px; color: var(--text-secondary); }
+.step-timer-bar .step-time { font-size: 20px; font-weight: 700; color: var(--primary); font-variant-numeric: tabular-nums; }
+
+/* Responsive */
+@media (max-width: 480px) {
+  .container { padding: 12px; }
+  .header h1 { font-size: 18px; }
+  .timer-display .time { font-size: 36px; }
+  .assess-table { font-size: 12px; }
+  .assess-table th, .assess-table td { padding: 6px; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>线下康复课程流程引导</h1>
+  <div class="subtitle">治疗师用 · 评估 - 松解 - 训练 - 总结</div>
+</div>
+
+<div class="progress-bar">
+  <div class="progress-step active" data-step="0">
+    <div class="dot">1</div>
+    <div class="label">评估</div>
+  </div>
+  <div class="progress-step" data-step="1">
+    <div class="dot">2</div>
+    <div class="label">松解</div>
+  </div>
+  <div class="progress-step" data-step="2">
+    <div class="dot">3</div>
+    <div class="label">训练</div>
+  </div>
+  <div class="progress-step" data-step="3">
+    <div class="dot">4</div>
+    <div class="label">总结</div>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- ========== SECTION 1: 评估（15分钟） ========== -->
+<div class="section active" id="section-eval">
+
+  <div class="step-timer-bar">
+    <div class="step-info">步骤1：评估阶段</div>
+    <div class="step-time" id="step-timer-1">15:00</div>
+  </div>
+  <div style="display:flex;gap:8px;margin-bottom:16px;">
+    <button class="btn btn-primary btn-sm" style="flex:1" onclick="startTimer('step-timer-1',900)">开始计时</button>
+    <button class="btn btn-secondary btn-sm" style="flex:1" onclick="resetTimer('step-timer-1',900)">重置</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">💪</span>肌力评估</div>
+    <div style="overflow-x:auto;">
+      <table class="assess-table">
+        <thead>
+          <tr><th>部位</th><th>测试动作</th><th>记录（0-5级）</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="body-part">颈屈肌</td>
+            <td class="test-desc">坐姿收下巴抗阻（治疗师手指放前额，病友对抗）</td>
+            <td>
+              <div class="slider-container">
+                <input type="range" min="0" max="5" value="3" id="muscle_neck_flex" oninput="document.getElementById('muscle_neck_flex_val').textContent=this.value+'级'">
+                <div class="slider-value" id="muscle_neck_flex_val">3级</div>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td class="body-part">颈伸肌</td>
+            <td class="test-desc">坐姿后仰抗阻（治疗师手放后脑勺）</td>
+            <td>
+              <div class="slider-container">
+                <input type="range" min="0" max="5" value="3" id="muscle_neck_ext" oninput="document.getElementById('muscle_neck_ext_val').textContent=this.value+'级'">
+                <div class="slider-value" id="muscle_neck_ext_val">3级</div>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td class="body-part">肩胛稳定</td>
+            <td class="test-desc">侧躺位肩胛骨方形滑行（观察控制力）</td>
+            <td>
+              <div class="slider-container">
+                <input type="range" min="0" max="5" value="3" id="muscle_scapular" oninput="document.getElementById('muscle_scapular_val').textContent=this.value+'级'">
+                <div class="slider-value" id="muscle_scapular_val">3级</div>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td class="body-part">核心肌群</td>
+            <td class="test-desc">仰卧死虫式（观察对侧手脚伸展控制）</td>
+            <td>
+              <div class="slider-container">
+                <input type="range" min="0" max="5" value="3" id="muscle_core" oninput="document.getElementById('muscle_core_val').textContent=this.value+'级'">
+                <div class="slider-value" id="muscle_core_val">3级</div>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td class="body-part">臀中肌</td>
+            <td class="test-desc">侧卧抬腿（观察稳定性）</td>
+            <td>
+              <div class="slider-container">
+                <input type="range" min="0" max="5" value="3" id="muscle_gluteus" oninput="document.getElementById('muscle_gluteus_val').textContent=this.value+'级'">
+                <div class="slider-value" id="muscle_gluteus_val">3级</div>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">📐</span>关节对位评估</div>
+    <div style="overflow-x:auto;">
+      <table class="assess-table">
+        <thead>
+          <tr><th>部位</th><th>检查内容</th><th>记录</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="body-part">颈椎</td>
+            <td class="test-desc">侧面观察是否有前倾（头前伸）</td>
+            <td>
+              <div class="option-group" style="gap:4px;">
+                <label class="option-item" style="padding:6px 8px;font-size:13px;">
+                  <input type="radio" name="cervical_align" value="normal"> 正常
+                </label>
+                <label class="option-item" style="padding:6px 8px;font-size:13px;">
+                  <input type="radio" name="cervical_align" value="mild"> 轻度前倾
+                </label>
+                <label class="option-item" style="padding:6px 8px;font-size:13px;">
+                  <input type="radio" name="cervical_align" value="obvious"> 明显前倾
+                </label>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td class="body-part">肩胛骨</td>
+            <td class="test-desc">观察两侧肩胛骨是否对称、有无翼状肩胛</td>
+            <td>
+              <div class="option-group" style="gap:4px;">
+                <label class="option-item" style="padding:6px 8px;font-size:13px;">
+                  <input type="radio" name="scapula_align" value="normal"> 正常
+                </label>
+                <label class="option-item" style="padding:6px 8px;font-size:13px;">
+                  <input type="radio" name="scapula_align" value="mild"> 轻度不对称
+                </label>
+                <label class="option-item" style="padding:6px 8px;font-size:13px;">
+                  <input type="radio" name="scapula_align" value="winged"> 翼状肩胛
+                </label>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td class="body-part">胸椎</td>
+            <td class="test-desc">观察是否有圆肩驼背</td>
+            <td>
+              <div class="option-group" style="gap:4px;">
+                <label class="option-item" style="padding:6px 8px;font-size:13px;">
+                  <input type="radio" name="thoracic_align" value="normal"> 正常
+                </label>
+                <label class="option-item" style="padding:6px 8px;font-size:13px;">
+                  <input type="radio" name="thoracic_align" value="mild"> 轻度
+                </label>
+                <label class="option-item" style="padding:6px 8px;font-size:13px;">
+                  <input type="radio" name="thoracic_align" value="obvious"> 明显
+                </label>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td class="body-part">骨盆</td>
+            <td class="test-desc">观察是否有前倾/后倾</td>
+            <td>
+              <div class="option-group" style="gap:4px;">
+                <label class="option-item" style="padding:6px 8px;font-size:13px;">
+                  <input type="radio" name="pelvic_align" value="normal"> 正常
+                </label>
+                <label class="option-item" style="padding:6px 8px;font-size:13px;">
+                  <input type="radio" name="pelvic_align" value="anterior"> 前倾
+                </label>
+                <label class="option-item" style="padding:6px 8px;font-size:13px;">
+                  <input type="radio" name="pelvic_align" value="posterior"> 后倾
+                </label>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- ========== SECTION 2: 松解（20分钟） ========== -->
+<div class="section" id="section-release">
+
+  <div class="step-timer-bar">
+    <div class="step-info">步骤2：松解阶段</div>
+    <div class="step-time" id="step-timer-2">20:00</div>
+  </div>
+  <div style="display:flex;gap:8px;margin-bottom:16px;">
+    <button class="btn btn-primary btn-sm" style="flex:1" onclick="startTimer('step-timer-2',1200)">开始计时</button>
+    <button class="btn btn-secondary btn-sm" style="flex:1" onclick="resetTimer('step-timer-2',1200)">重置</button>
+  </div>
+
+  <div class="technique-card">
+    <div class="technique-name">枕下肌群松解（5分钟）</div>
+    <ol class="technique-steps">
+      <li>仰卧，双手拇指置于枕骨下缘，<strong>按压寻找压痛点</strong>（30秒）</li>
+      <li>沿<strong>八条枕下肌群走向</strong>缓慢按摩（3分钟/侧）</li>
+      <li>配合病友深呼吸，维持按压，感受肌肉逐渐放松</li>
+    </ol>
+    <div class="exercise-timer">
+      <div class="timer-display" id="timer-wrap-1">
+        <div class="time" id="timer1">05:00</div>
+        <div class="label">枕下肌群松解计时</div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-primary" onclick="startTimer('timer1',300)">开始计时</button>
+        <button class="btn btn-secondary" onclick="resetTimer('timer1',300)">重置</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="technique-card">
+    <div class="technique-name">胸锁乳突肌松解（5分钟）</div>
+    <ol class="technique-steps">
+      <li>头部向对侧旋转，胸锁乳突肌凸起后<strong>手法按摩</strong>（2分钟/侧）</li>
+      <li>耳朵靠近肩膀，下巴扬起，<strong>拉伸同侧</strong>（15秒 x 2次/侧）</li>
+      <li>力度轻柔，避开颈动脉区域</li>
+    </ol>
+    <div class="exercise-timer">
+      <div class="timer-display" id="timer-wrap-2">
+        <div class="time" id="timer2">05:00</div>
+        <div class="label">胸锁乳突肌松解计时</div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-primary" onclick="startTimer('timer2',300)">开始计时</button>
+        <button class="btn btn-secondary" onclick="resetTimer('timer2',300)">重置</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="technique-card">
+    <div class="technique-name">胸椎+肩胛区域松解（5分钟）</div>
+    <ol class="technique-steps">
+      <li><strong>坐姿</strong>，治疗师沿肩胛骨内侧缘、脊柱两侧深层按压松解</li>
+      <li><strong>重点：</strong>菱形肌、前锯肌、肩胛提肌附着点</li>
+      <li>力度由浅入深，配合病友呼吸节奏</li>
+    </ol>
+    <div class="exercise-timer">
+      <div class="timer-display" id="timer-wrap-3">
+        <div class="time" id="timer3">05:00</div>
+        <div class="label">胸椎+肩胛区域松解计时</div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-primary" onclick="startTimer('timer3',300)">开始计时</button>
+        <button class="btn btn-secondary" onclick="resetTimer('timer3',300)">重置</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="technique-card">
+    <div class="technique-name">斜角肌松解（5分钟）</div>
+    <ol class="technique-steps">
+      <li>拨开<strong>胸锁乳突肌</strong>，按压斜角肌附着点（2分钟/侧）</li>
+      <li>配合颈部轻微侧屈，感受斜角肌拉伸</li>
+      <li>力度轻柔，避开臂丛神经和锁骨下动脉</li>
+    </ol>
+    <div class="exercise-timer">
+      <div class="timer-display" id="timer-wrap-4">
+        <div class="time" id="timer4">05:00</div>
+        <div class="label">斜角肌松解计时</div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-primary" onclick="startTimer('timer4',300)">开始计时</button>
+        <button class="btn btn-secondary" onclick="resetTimer('timer4',300)">重置</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ========== SECTION 3: 训练（30分钟）—— 上肢日 ========== -->
+<div class="section" id="section-train">
+
+  <div class="step-timer-bar">
+    <div class="step-info">步骤3：训练阶段（上肢日）</div>
+    <div class="step-time" id="step-timer-3">30:00</div>
+  </div>
+  <div style="display:flex;gap:8px;margin-bottom:16px;">
+    <button class="btn btn-primary btn-sm" style="flex:1" onclick="startTimer('step-timer-3',1800)">开始计时</button>
+    <button class="btn btn-secondary btn-sm" style="flex:1" onclick="resetTimer('step-timer-3',1800)">重置</button>
+  </div>
+
+  <!-- 模块1：胸廓 -->
+  <div class="exercise-card">
+    <div class="exercise-header">
+      <div class="exercise-name">A059 四足跪姿胸椎转体</div>
+      <span class="exercise-tag">模块1：胸廓</span>
+    </div>
+    <div class="exercise-detail">
+      <strong>起始位：</strong>四足跪姿，双手撑地与肩同宽，膝盖与髋同宽<br>
+      <strong>动作：</strong>一手放脑后，肘向外打开，呼气时旋转躯干，眼睛看向天花板方向，感受胸椎旋转，吸气回正<br>
+      <strong>关键要点：</strong><span class="highlight">骨盆保持稳定，旋转来自胸椎而非腰椎</span><br>
+      <strong>组数次数：</strong>8次/侧，2组
+    </div>
+    <div class="exercise-timer">
+      <div class="timer-display" id="timer-wrap-5">
+        <div class="time" id="timer5">06:00</div>
+        <div class="label">建议时长6分钟</div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-primary" onclick="startTimer('timer5',360)">开始计时</button>
+        <button class="btn btn-secondary" onclick="resetTimer('timer5',360)">重置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 模块2：肩胛 -->
+  <div class="exercise-card">
+    <div class="exercise-header">
+      <div class="exercise-name">A002 站姿W型推墙</div>
+      <span class="exercise-tag">模块2：肩胛</span>
+    </div>
+    <div class="exercise-detail">
+      <strong>起始位：</strong>站姿靠墙，双臂呈W型贴墙<br>
+      <strong>动作：</strong>慢慢向上滑行至Y型，保持肩胛骨紧贴墙面，匀速返回W型<br>
+      <strong>关键要点：</strong><span class="highlight">背部和头颅始终接触墙面，严禁耸肩</span><br>
+      <strong>组数次数：</strong>12次/组，3组
+    </div>
+    <div class="exercise-timer">
+      <div class="timer-display" id="timer-wrap-6">
+        <div class="time" id="timer6">05:00</div>
+        <div class="label">建议时长5分钟</div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-primary" onclick="startTimer('timer6',300)">开始计时</button>
+        <button class="btn btn-secondary" onclick="resetTimer('timer6',300)">重置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 模块3：肩膀 -->
+  <div class="exercise-card">
+    <div class="exercise-header">
+      <div class="exercise-name">站姿侧平举</div>
+      <span class="exercise-tag">模块3：肩膀</span>
+    </div>
+    <div class="exercise-detail">
+      <strong>起始位：</strong>站姿，双脚与肩同宽，膝盖微屈<br>
+      <strong>动作：</strong>双手持轻重量（或弹力带），掌心朝下，缓慢向两侧抬起至与肩同高，停顿2秒，匀速放下<br>
+      <strong>关键要点：</strong><span class="highlight">肩膀全程下沉，严禁耸肩代偿；速度慢匀，3秒上2秒下</span><br>
+      <strong>组数次数：</strong>12次/组，2组
+    </div>
+    <div class="exercise-timer">
+      <div class="timer-display" id="timer-wrap-7">
+        <div class="time" id="timer7">04:00</div>
+        <div class="label">建议时长4分钟</div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-primary" onclick="startTimer('timer7',240)">开始计时</button>
+        <button class="btn btn-secondary" onclick="resetTimer('timer7',240)">重置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 模块4：前庭 -->
+  <div class="exercise-card">
+    <div class="exercise-header">
+      <div class="exercise-name">A047 平躺双指眼球追踪</div>
+      <span class="exercise-tag">模块4：前庭</span>
+    </div>
+    <div class="exercise-detail">
+      <strong>起始位：</strong>仰卧，后脑勺垫硬皮书，双臂伸直，大拇指朝上<br>
+      <strong>动作：</strong>眼神死锁左大拇指，眼球平滑匀速横移至右大拇指（4秒），定格1秒，4秒移回<br>
+      <strong>关键要点：</strong><span class="highlight">头颈躯干双臂绝对静止，眼神移动必须连贯</span><br>
+      <strong>组数次数：</strong>8下/组，2组
+    </div>
+    <div class="exercise-timer">
+      <div class="timer-display" id="timer-wrap-8">
+        <div class="time" id="timer8">04:00</div>
+        <div class="label">建议时长4分钟</div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-primary" onclick="startTimer('timer8',240)">开始计时</button>
+        <button class="btn btn-secondary" onclick="resetTimer('timer8',240)">重置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 模块5：交感神经 -->
+  <div class="exercise-card">
+    <div class="exercise-header">
+      <div class="exercise-name">A041 90/90墙壁呼吸</div>
+      <span class="exercise-tag">模块5：交感神经</span>
+    </div>
+    <div class="exercise-detail">
+      <strong>起始位：</strong>仰卧，臀部靠墙，双脚踩墙，膝髋90度<br>
+      <strong>动作：</strong>鼻吸气4秒（肚子像吹气球鼓起来），嘴吐气8秒（肚子瘪下去），屏息3秒<br>
+      <strong>关键要点：</strong><span class="highlight">胸腔和肩膀全程静止不动，必须是腹式呼吸</span><br>
+      <strong>组数次数：</strong>8次/组，1组
+    </div>
+    <div class="exercise-timer">
+      <div class="timer-display" id="timer-wrap-9">
+        <div class="time" id="timer9">04:00</div>
+        <div class="label">建议时长4分钟</div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-primary" onclick="startTimer('timer9',240)">开始计时</button>
+        <button class="btn btn-secondary" onclick="resetTimer('timer9',240)">重置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 模块6：抗阻 -->
+  <div class="exercise-card">
+    <div class="exercise-header">
+      <div class="exercise-name">A064 坐姿头部四方向抗阻训练</div>
+      <span class="exercise-tag">模块6：抗阻</span>
+    </div>
+    <div class="exercise-detail">
+      <strong>起始位：</strong>坐姿，双脚平放踩实<br>
+      <strong>动作：</strong>双手抱后脑勺向后对抗3秒 → 双手抵前额向前对抗3秒 → 右手抵右侧头向左对抗3秒 → 左手抵左侧头向右对抗3秒<br>
+      <strong>关键要点：</strong><span class="highlight">力量5%-10%，极度严禁暴力对抗</span><br>
+      <strong>组数次数：</strong>四方向一轮，8轮/组，1组
+    </div>
+    <div class="exercise-timer">
+      <div class="timer-display" id="timer-wrap-10">
+        <div class="time" id="timer10">05:00</div>
+        <div class="label">建议时长5分钟</div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-primary" onclick="startTimer('timer10',300)">开始计时</button>
+        <button class="btn btn-secondary" onclick="resetTimer('timer10',300)">重置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 模块7：核心 -->
+  <div class="exercise-card">
+    <div class="exercise-header">
+      <div class="exercise-name">仰卧死虫式</div>
+      <span class="exercise-tag">模块7：核心</span>
+    </div>
+    <div class="exercise-detail">
+      <strong>起始位：</strong>仰卧，双手指向天花板，双腿屈膝90度抬起（桌面位）<br>
+      <strong>动作：</strong>呼气时左臂向头顶伸展，同时右腿向地面缓慢伸直（不触地），吸气时收回。换右臂+左腿<br>
+      <strong>关键要点：</strong><span class="highlight">腰部全程贴紧地面不能拱起；动作极慢，4秒出4秒回</span><br>
+      <strong>组数次数：</strong>每侧8次，2组
+    </div>
+    <div class="exercise-timer">
+      <div class="timer-display" id="timer-wrap-11">
+        <div class="time" id="timer11">05:00</div>
+        <div class="label">建议时长5分钟</div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-primary" onclick="startTimer('timer11',300)">开始计时</button>
+        <button class="btn btn-secondary" onclick="resetTimer('timer11',300)">重置</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ========== SECTION 4: 总结 ========== -->
+<div class="section" id="section-summary">
+
+  <div class="card">
+    <div class="card-title"><span class="icon">📊</span>本次课程时长统计</div>
+    <div class="summary-item">
+      <span class="label">评估阶段</span>
+      <span class="value">15分钟</span>
+    </div>
+    <div class="summary-item">
+      <span class="label">松解阶段</span>
+      <span class="value">20分钟</span>
+    </div>
+    <div class="summary-item">
+      <span class="label">训练阶段</span>
+      <span class="value">30分钟</span>
+    </div>
+    <div class="summary-item" style="border-top:2px solid var(--primary); margin-top:8px; padding-top:12px;">
+      <span class="label">总时长</span>
+      <span class="value" style="font-size:18px;">65分钟</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">📝</span>课程记录</div>
+    <div class="form-group">
+      <label class="form-label">关键发现与病友反应</label>
+      <textarea class="form-textarea" placeholder="记录本次课程的关键发现、病友反应、异常情况、进步或退步表现..." style="min-height:100px;"></textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">📌</span>下次课程建议</div>
+    <div class="form-group">
+      <label class="form-label">下次课程调整方向</label>
+      <textarea class="form-textarea" placeholder="记录下次需要重点关注的部位、需要调整的训练内容、强度变化建议..." style="min-height:100px;"></textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">🏠</span>家庭作业选择</div>
+    <div class="form-group">
+      <label class="form-label">从训练动作中选择3-5个作为家庭作业</label>
+      <div class="option-group">
+        <label class="option-item">
+          <input type="checkbox" name="homework" value="A059"> A059 四足跪姿胸椎转体（8次/侧，2组）
+        </label>
+        <label class="option-item">
+          <input type="checkbox" name="homework" value="A002"> A002 站姿W型推墙（12次/组，3组）
+        </label>
+        <label class="option-item">
+          <input type="checkbox" name="homework" value="lateral_raise"> 站姿侧平举（12次/组，2组）
+        </label>
+        <label class="option-item">
+          <input type="checkbox" name="homework" value="A047"> A047 平躺双指眼球追踪（8下/组，2组）
+        </label>
+        <label class="option-item">
+          <input type="checkbox" name="homework" value="A041"> A041 90/90墙壁呼吸（8次/组，1组）
+        </label>
+        <label class="option-item">
+          <input type="checkbox" name="homework" value="A064"> A064 坐姿头部四方向抗阻（8轮/组，1组）
+        </label>
+        <label class="option-item">
+          <input type="checkbox" name="homework" value="deadbug"> 仰卧死虫式（每侧8次，2组）
+        </label>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="alert('家庭作业已生成（演示版）')">生成家庭作业</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">💾</span>保存记录</div>
+    <button class="btn btn-primary" onclick="alert('课程记录已保存（演示版）')">保存本次课程记录</button>
+  </div>
+
+</div>
+
+</div>
+
+<!-- Navigation -->
+<div class="nav-bar">
+  <button class="nav-btn nav-btn-prev" id="btn-prev" onclick="changeStep(-1)" disabled>上一步</button>
+  <button class="nav-btn nav-btn-next" id="btn-next" onclick="changeStep(1)">下一步</button>
+</div>
+
+<script>
+// ===== State =====
+var currentStep = 0;
+var sections = ['section-eval', 'section-release', 'section-train', 'section-summary'];
+var timers = {};
+
+// ===== Navigation =====
+function changeStep(delta) {
+  var newStep = currentStep + delta;
+  if (newStep < 0 || newStep >= sections.length) return;
+
+  // Hide current
+  document.getElementById(sections[currentStep]).classList.remove('active');
+  document.querySelector('.progress-step[data-step="' + currentStep + '"]').classList.remove('active');
+  if (delta > 0) {
+    document.querySelector('.progress-step[data-step="' + currentStep + '"]').classList.add('completed');
+  }
+
+  // Show new
+  currentStep = newStep;
+  document.getElementById(sections[currentStep]).classList.add('active');
+  document.querySelector('.progress-step[data-step="' + currentStep + '"]').classList.add('active');
+
+  // Update buttons
+  document.getElementById('btn-prev').disabled = currentStep === 0;
+  if (currentStep === sections.length - 1) {
+    document.getElementById('btn-next').textContent = '完成';
+  } else {
+    document.getElementById('btn-next').textContent = '下一步';
+  }
+
+  // Scroll to top
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ===== Timer =====
+function formatTime(seconds) {
+  var m = Math.floor(seconds / 60).toString();
+  if (m.length < 2) m = '0' + m;
+  var s = (seconds % 60).toString();
+  if (s.length < 2) s = '0' + s;
+  return m + ':' + s;
+}
+
+function startTimer(id, totalSeconds) {
+  if (timers[id]) clearInterval(timers[id]);
+  var remaining = totalSeconds;
+  var el = document.getElementById(id);
+  var wrap = el.closest('.timer-display');
+  el.textContent = formatTime(remaining);
+  el.style.color = 'var(--primary)';
+  if (wrap) wrap.classList.remove('alert');
+
+  timers[id] = setInterval(function() {
+    remaining--;
+    el.textContent = formatTime(remaining);
+    if (remaining <= 0) {
+      clearInterval(timers[id]);
+      el.textContent = '00:00';
+      el.style.color = 'var(--danger)';
+      if (wrap) wrap.classList.add('alert');
+      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    }
+  }, 1000);
+}
+
+function resetTimer(id, totalSeconds) {
+  if (timers[id]) clearInterval(timers[id]);
+  var el = document.getElementById(id);
+  var wrap = el.closest('.timer-display');
+  el.textContent = formatTime(totalSeconds);
+  el.style.color = 'var(--primary)';
+  if (wrap) wrap.classList.remove('alert');
+}
+
+// ===== Radio/Checkbox Selection =====
+document.querySelectorAll('.option-item input[type="radio"]').forEach(function(radio) {
+  radio.addEventListener('change', function() {
+    var group = this.closest('.option-group');
+    group.querySelectorAll('.option-item').forEach(function(item) {
+      item.classList.remove('selected');
+    });
+    this.closest('.option-item').classList.add('selected');
+  });
+});
+
+document.querySelectorAll('.option-item input[type="checkbox"]').forEach(function(checkbox) {
+  checkbox.addEventListener('change', function() {
+    this.closest('.option-item').classList.toggle('selected', this.checked);
+  });
+});
+
+// ===== Initialize =====
+document.addEventListener('DOMContentLoaded', function() {
+  var lastTouch = 0;
+  document.addEventListener('touchend', function(e) {
+    var now = Date.now();
+    if (now - lastTouch < 300) e.preventDefault();
+    lastTouch = now;
+  });
+});
+</script>
+
+</body>
+</html>
